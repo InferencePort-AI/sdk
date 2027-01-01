@@ -223,7 +223,10 @@ class InferencePort(Resources):
                 return self._opener.open(request, timeout=timeout or self.timeout)
             except urllib.error.HTTPError as error:
                 status = error.code
-                raw = error.read()
+                try:
+                    raw = error.read()
+                except (OSError, http.client.HTTPException):
+                    raw = b""  # the status alone still makes a useful error
                 retry_after = _seconds(error.headers.get("Retry-After"))
                 retry = status == 429 or (status == 503 and retry_after is not None) or (
                     repeatable and status in (500, 502, 503, 504))
@@ -235,7 +238,7 @@ class InferencePort(Resources):
                     body: Any = json.loads(raw)
                 except ValueError:
                     body = raw.decode("utf-8", "replace")[:500]
-                raise APIError(status, message_from(body, str(body) or error.reason), body,
+                raise APIError(status, message_from(body, str(body) or error.reason or "Request failed"), body,
                                error.headers.get("X-Request-ID"), retry_after) from None
             except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
                 if repeatable and attempt < self.max_retries:
