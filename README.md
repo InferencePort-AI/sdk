@@ -7,7 +7,7 @@ AI Shield and bucket management.
 
 | Language | Folder | Package name | Needs |
 | --- | --- | --- | --- |
-| Python | [`python/`](python) | `inferenceport` | Python 3.9+ |
+| Python | [`python/`](python) | `inferenceport` | Python 3.10+ |
 | JavaScript / TypeScript | [`js/`](js) | `@inferenceport-ai/sdk` | Node 22+ |
 
 Neither package is published to a registry yet.

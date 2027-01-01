@@ -1,6 +1,6 @@
 # inferenceport (Python)
 
-The InferencePort AI SDK for Python 3.9 and later. Synchronous, with `certifi`
+The InferencePort AI SDK for Python 3.10 and later. Synchronous, with `certifi`
 as its only dependency.
 
 ## Install
