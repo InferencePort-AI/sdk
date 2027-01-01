@@ -185,6 +185,10 @@ export class Transport {
     this.#options = options;
     // Empty means not set, as in Python. Keys read from a file often end in a newline.
     this.#apiKey = options.apiKey?.trim() || env("INFERENCEPORT_API_KEY", "IP_API_KEY");
+    if (this.#apiKey && /[^\x20-\x7e]/.test(this.#apiKey)) {
+      // Checked here because fetch quotes the whole header, key included, in its error.
+      throw new InferencePortError("The API key contains a line break or another character that cannot be sent. Copy it again.");
+    }
     this.baseURL = (options.baseURL?.trim() || env("INFERENCEPORT_BASE_URL") || DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.org = (options.org ?? env("INFERENCEPORT_ORG"))?.trim().toLowerCase();
     const browser = typeof (globalThis as any).window !== "undefined" && "document" in (globalThis as any).window;
