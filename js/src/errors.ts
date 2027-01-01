@@ -25,8 +25,7 @@ export class APIError extends InferencePortError {
 /** A video, 3D or audio job finished as failed. `job` is the last answer. */
 export class JobFailedError extends InferencePortError {
   constructor(readonly job: any) {
-    const error = job?.error?.message ?? job?.error ?? "unknown error";
-    super(`Job failed: ${error}`);
+    super(`Job failed: ${messageFrom({ error: job?.error }, "unknown error")}`);
   }
 }
 
@@ -37,8 +36,8 @@ export function messageFrom(body: any, fallback: string): string {
   for (const key of ["detail", "error", "message"]) {
     const value = body?.[key];
     if (typeof value === "string" && value) return value;
-    if (Array.isArray(value) && value.length) return value.map((item) => item?.msg ?? String(item)).join("; ");
-    if (value && typeof value.message === "string") return value.message;
+    if (Array.isArray(value) && value.length) return value.map((item) => item?.msg ?? (typeof item === "string" ? item : JSON.stringify(item))).join("; ");
+    if (value && typeof value.message === "string" && value.message) return value.message;
   }
   return fallback;
 }

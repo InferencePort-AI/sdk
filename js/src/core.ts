@@ -108,7 +108,8 @@ export class Stream implements AsyncIterable<any> {
       if (name === "payg-usage") this.usage = value;
       else if (value?.payg_usage && typeof value.payg_usage === "object") this.usage = value.payg_usage;
       else if ((name === "error" || value?.error) && !value?.choices) {
-        throw new APIError(0, messageFrom(value, "The stream reported an error"), value);
+        const body = value && typeof value === "object" ? value : { error: value };
+        throw new APIError(0, messageFrom(body, "The stream reported an error"), value);
       } else yield value;
     }
   }
