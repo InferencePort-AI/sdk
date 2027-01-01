@@ -81,20 +81,23 @@ export class Stream implements AsyncIterable<any> {
     }
   }
 
-  async *[Symbol.asyncIterator](): AsyncGenerator<any> {
+  /** [event, data] pairs. A last event without its closing blank line still counts. */
+  private async *events(): AsyncGenerator<[string, string]> {
     let event = "message";
     let data: string[] = [];
     for await (const line of this.lines()) {
-      if (line.startsWith("event:")) event = line.slice(6).trim();
+      if (line === "") {
+        if (data.length) yield [event, data.join("\n")];
+        event = "message";
+        data = [];
+      } else if (line.startsWith("event:")) event = line.slice(6).trim();
       else if (line.startsWith("data:")) data.push(line.slice(line.startsWith("data: ") ? 6 : 5));
-      if (line !== "" || data.length === 0) {
-        if (line === "") event = "message";
-        continue;
-      }
-      const text = data.join("\n");
-      const name = event;
-      event = "message";
-      data = [];
+    }
+    if (data.length) yield [event, data.join("\n")];
+  }
+
+  async *[Symbol.asyncIterator](): AsyncGenerator<any> {
+    for await (const [name, text] of this.events()) {
       if (text === "[DONE]") return;
       let value: any;
       try {
