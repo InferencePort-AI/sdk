@@ -6,14 +6,16 @@ import { WebhookError } from "./errors.js";
  */
 export async function verifyWebhook(
   secret: string,
-  timestamp: string,
-  signature: string,
+  timestamp: string | null | undefined,
+  signature: string | null | undefined,
   body: string | Uint8Array,
   toleranceSeconds = 300,
 ): Promise<any> {
-  if (!/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > toleranceSeconds) {
+  // A header that was not sent is null or undefined: an invalid webhook, not a crash.
+  if (!timestamp || !/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > toleranceSeconds) {
     throw new WebhookError("Invalid or stale timestamp");
   }
+  if (!signature) throw new WebhookError("Invalid signature");
   const encoder = new TextEncoder();
   const raw = typeof body === "string" ? encoder.encode(body) : body;
   const prefix = encoder.encode(`${timestamp}.`);
