@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import datetime
+import email.utils
 import http.client
 import json
+import math
 import mimetypes
 import os
 import ssl
@@ -311,10 +314,18 @@ class InferencePort(Resources):
 
 
 def _seconds(value: Optional[str]) -> Optional[float]:
-    try:
-        return None if value is None else max(float(value), 0.0)
-    except ValueError:
+    """Read Retry-After, which is a number of seconds or an HTTP date."""
+    if value is None:
         return None
+    try:
+        seconds = float(value)
+    except ValueError:
+        try:
+            when = email.utils.parsedate_to_datetime(value)
+            seconds = (when if when.tzinfo else when.replace(tzinfo=datetime.timezone.utc)).timestamp() - time.time()
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return max(seconds, 0.0) if math.isfinite(seconds) else None
 
 
 def _file_part(value: Any) -> Tuple[str, bytes, str]:
