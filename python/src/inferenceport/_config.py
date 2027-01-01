@@ -24,8 +24,9 @@ def _env(*names: str) -> Optional[str]:
 
 
 def resolve(api_key: Optional[str], base_url: Optional[str], org: Optional[str]) -> Settings:
-    key = api_key or _env("INFERENCEPORT_API_KEY", "IP_API_KEY")
-    url = base_url or _env("INFERENCEPORT_BASE_URL") or DEFAULT_BASE_URL
+    # A key read from a file or secret store often ends in a newline, which is not allowed in a header.
+    key = (api_key or "").strip() or _env("INFERENCEPORT_API_KEY", "IP_API_KEY")
+    url = (base_url or "").strip() or _env("INFERENCEPORT_BASE_URL") or DEFAULT_BASE_URL
     organization = org or _env("INFERENCEPORT_ORG")
     return Settings(key, url.rstrip("/"), organization.strip().lower() if organization else None)
 
