@@ -116,7 +116,8 @@ class Handler(BaseHTTPRequestHandler):
                 for piece in ("Hel", "lo ", "\u4e16\u754c"):
                     data = {"choices": [{"delta": {"content": piece}}]}
                     chunks.append("data: " + json.dumps(data, ensure_ascii=False) + "\r\n\r\n")
-                chunks.append('event: payg-usage\ndata: {"payg_credits_charged": 0.5}\n\n')
+                charge = {"id": "chatcmpl-proxy-meta", "choices": [], "payg_usage": {"payg_credits_charged": 0.5}}
+                chunks.append(f"data: {json.dumps(charge)}\n\n")
                 chunks.append("data: [DONE]\n\n")
                 return self.send(200, "".join(chunks).encode(), "text/event-stream")
         if path == "/v1/responses" and body and json.loads(body).get("model") == "stream-error":
