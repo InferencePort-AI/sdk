@@ -25,7 +25,7 @@ only when the server says it did not run them.
 | `GET`, `PUT`, `DELETE`, or anything with an `Idempotency-Key` | connection error, 429, 500, 502, 503, 504 |
 | other `POST` and `PATCH` | 429, and 503 that carries `Retry-After` |
 
-`Retry-After` is honoured up to 60 seconds; a longer wait is returned to you as
+`Retry-After` (seconds or an HTTP date) is honoured up to 60 seconds; a longer wait is returned to you as
 the error. Without it the delay is 0.5 s, then 1 s, doubling up to 8 s.
 
 ## Redirects

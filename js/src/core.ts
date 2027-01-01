@@ -146,6 +146,14 @@ const env = (...names: string[]): string | undefined => {
   return undefined;
 };
 
+/** Read Retry-After, which is a number of seconds or an HTTP date. */
+function retryAfterSeconds(header: string | null): number | null {
+  if (!header?.trim()) return null;
+  const number = Number(header);
+  const seconds = Number.isNaN(number) ? (Date.parse(header) - Date.now()) / 1000 : number;
+  return Number.isFinite(seconds) ? Math.max(seconds, 0) : null;
+}
+
 const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     if (signal?.aborted) return reject(signal.reason);
@@ -241,8 +249,7 @@ export class Transport {
 
       const text = await response.text().catch(() => "");
       done();
-      const header = response.headers.get("retry-after");
-      const retryAfter = header !== null && Number.isFinite(Number(header)) ? Math.max(Number(header), 0) : null;
+      const retryAfter = retryAfterSeconds(response.headers.get("retry-after"));
       const status = response.status;
       const retry = status === 429 || (status === 503 && retryAfter !== null) ||
         (repeatable && [500, 502, 503, 504].includes(status));
