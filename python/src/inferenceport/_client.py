@@ -130,6 +130,9 @@ class Stream:
                 if event == "payg-usage":
                     self.usage = value
                     continue
+                if isinstance(value, dict) and isinstance(value.get("payg_usage"), dict):
+                    self.usage = value["payg_usage"]
+                    continue
                 if isinstance(value, dict) and (event == "error" or value.get("error")) and "choices" not in value:
                     raise APIError(0, message_from(value, "The stream reported an error"), body=value)
                 yield value
