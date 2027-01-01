@@ -183,8 +183,9 @@ export class Transport {
 
   constructor(options: ClientOptions = {}) {
     this.#options = options;
-    this.#apiKey = options.apiKey ?? env("INFERENCEPORT_API_KEY", "IP_API_KEY");
-    this.baseURL = (options.baseURL ?? env("INFERENCEPORT_BASE_URL") ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    // Empty means not set, as in Python. Keys read from a file often end in a newline.
+    this.#apiKey = options.apiKey?.trim() || env("INFERENCEPORT_API_KEY", "IP_API_KEY");
+    this.baseURL = (options.baseURL?.trim() || env("INFERENCEPORT_BASE_URL") || DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.org = (options.org ?? env("INFERENCEPORT_ORG"))?.trim().toLowerCase();
     const browser = typeof (globalThis as any).window !== "undefined" && "document" in (globalThis as any).window;
     if (browser && this.#apiKey?.startsWith("ipa_live_") && !options.dangerouslyAllowBrowser) {
