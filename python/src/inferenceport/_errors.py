@@ -29,9 +29,7 @@ class JobFailedError(InferencePortError):
 
     def __init__(self, job: Any) -> None:
         error = job.get("error") if isinstance(job, dict) else None
-        if isinstance(error, dict):
-            error = error.get("message")
-        super().__init__(f"Job failed: {error or 'unknown error'}")
+        super().__init__(f"Job failed: {message_from({'error': error}, 'unknown error')}")
         self.job = job
 
 
@@ -45,7 +43,7 @@ def message_from(body: Any, fallback: str) -> str:
             value = body.get(key)
             if isinstance(value, str) and value:
                 return value
-            if isinstance(value, dict) and isinstance(value.get("message"), str):
+            if isinstance(value, dict) and isinstance(value.get("message"), str) and value["message"]:
                 return value["message"]
             if isinstance(value, list) and value:
                 return "; ".join(str(item.get("msg", item)) if isinstance(item, dict) else str(item)
