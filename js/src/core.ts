@@ -64,6 +64,8 @@ export class Stream implements AsyncIterable<any> {
         try {
           chunk = await reader.read();
         } catch (cause) {
+          // The caller cancelled: report their reason, as for any aborted request.
+          if (this.controller.signal.aborted) throw this.controller.signal.reason;
           throw new ConnectionError("The stream was interrupted.", { cause });
         }
         if (chunk.done) break;
@@ -259,6 +261,7 @@ export class Transport {
     try {
       return new BinaryResponse(new Uint8Array(await response.arrayBuffer()), response.headers);
     } catch (cause) {
+      if (call.signal?.aborted) throw call.signal.reason;
       throw new ConnectionError("The response was interrupted.", { cause });
     } finally {
       done();
@@ -291,7 +294,12 @@ export class Transport {
       { ...options, method: "POST", path, body: { ...body, stream: true }, accept: "text/event-stream" });
     // Only the wait for the first byte is timed; the caller's signal keeps working.
     done();
-    options.signal?.addEventListener("abort", () => controller.abort(options.signal!.reason), { once: true });
+    const { signal } = options;
+    if (signal) {
+      if (signal.aborted) controller.abort(signal.reason);
+      // Removed when the stream ends, so one long-lived signal can serve many streams.
+      else signal.addEventListener("abort", () => controller.abort(signal.reason), { once: true, signal: controller.signal });
+    }
     return new Stream(response, controller);
   }
 
