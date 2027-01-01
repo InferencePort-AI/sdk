@@ -184,7 +184,9 @@ export class Transport {
     if (!call.path.startsWith("/") || call.path.startsWith("//")) throw new TypeError("path must start with a single '/'");
     const url = new URL(this.baseURL + call.path);
     for (const [key, value] of Object.entries(call.query ?? {})) {
-      if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (item !== undefined && item !== null) url.searchParams.append(key, String(item));
+      }
     }
     const headers = new Headers({ accept: call.accept ?? "application/json" });
     if (typeof (globalThis as any).window === "undefined") headers.set("user-agent", `inferenceport-js/${VERSION}`);
